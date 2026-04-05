@@ -1,0 +1,27 @@
+/* backend/public/dark-theme.css */
+:root {
+  --admin-js-bg: #1E293B;
+  --admin-js-white: #0F172A;
+  --admin-js-primary-100: #4F46E5;
+  --admin-js-primary-80: #6366F1;
+  --admin-js-primary-60: #818CF8;
+  --admin-js-primary-40: #A5B4FC;
+  --admin-js-primary-20: #C7D2FE;
+  --admin-js-grey-100: #1E293B;
+  --admin-js-grey-80: #334155;
+  --admin-js-grey-60: #475569;
+  --admin-js-grey-40: #94A3B8;
+  --admin-js-grey-20: #CBD5E1;
+  --admin-js-filter-bg: #334155;
+  --admin-js-border: #334155;
+  --admin-js-text: #E2E8F0;
+  --admin-js-font: "Inter", sans-serif;
+  --admin-js-love: #4F46E5;
+  --admin-js-input-bg: #0F172A;
+  --admin-js-input-border: #475569;
+  --admin-js-input-color: #E2E8F0;
+  --admin-js-success: #22C55E;
+  --admin-js-error: #EF4444;
+  --admin-js-info: #3B82F6;
+  --admin-js-warning: #F59E0B;
+}

@@ -1,0 +1,233 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  COACH
+  PLAYER
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String?
+  role      Role
+
+    // ----- فیلدهای جدید پروفایل -----
+  profilePic  String?  // آدرس عکس آپلود شده
+  age         Int?     // سن
+  height      Int?     // قد (سانتی متر)
+  weight      Int?     // وزن (کیلوگرم)
+  province    String?  // استان
+  position    String?  // پست در زمین (مثلا مهاجم، دروازه بان)
+  // --------------------------------
+
+  
+  teamId    Int?
+  team      Team?    @relation(fields: [teamId], references: [id])
+  attendances Attendance[]
+  createdAt DateTime @default(now())
+  
+  // روابط ارزیابی‌ها
+  evaluationsGiven    DailyEvaluation[] @relation("CoachEvals")
+  evaluationsReceived DailyEvaluation[] @relation("PlayerEvals")
+
+  monthlyGiven    MonthlyEvaluation[] @relation("CoachMonthly")
+  monthlyReceived MonthlyEvaluation[] @relation("PlayerMonthly")
+
+  notifications   Notification[]
+  lineups LineupPlayer[] @relation("PlayerLineups")
+
+}
+
+model Team {
+  id        Int      @id @default(autoincrement())
+  name      String
+  imageUrl  String?
+  token     String   @unique
+  adminId   Int
+  users     User[]
+  createdAt DateTime @default(now())
+  practices Practice[]
+  lineups MatchLineup[]
+
+}
+
+// جدول جدید برای ارزیابی بازیکنان
+model DailyEvaluation {
+  id          Int      @id @default(autoincrement())
+  playerId    Int
+  coachId     Int
+  attendance  String   @default("حاضر") 
+  // اسلایدرهای کارت 1 (تعهد)
+  focus       Int      // تمرکز و دیسیپلین
+  workRate    Int      // تلاش و شدت
+  
+  // اسلایدرهای کارت 2 (کیفیت)
+  techQuality Int      // کیفیت تکنیکی (پاس و کنترل)
+  decision    Int      // تصمیم‌گیری
+  intensity   Int      // درگیری در تمرین
+  
+  // کارت 3 (جسمی)
+  fatigue     String   // سرحال | معمولی | خسته
+  injury      String   // ندارد | جزئی | بررسی
+  
+  player      User     @relation("PlayerEvals", fields: [playerId], references: [id])
+  coach       User     @relation("CoachEvals", fields: [coachId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+
+
+
+// ... کدهای قبلی شما تا انتهای جدول DailyEvaluation ...
+
+model MonthlyEvaluation {
+  id          Int      @id @default(autoincrement())
+  playerId    Int
+  coachId     Int
+  
+  // 1. Technical
+  techControl    Int
+  techDribble    Int
+  techPressure   Int
+  techShortPass  Int
+  techLongPass   Int
+  techVision     Int
+  techShooting   Int
+  techFinishing  Int
+  techWeakFoot   Int
+  techHeading    Int
+
+  // 2. Tactical
+  tacPositioning Int
+  tacOffBall     Int
+  tacSystem      Int
+  tacDecision    Int
+  tacDefense     Int
+  tacPressing    Int
+  tacTransition  Int
+
+  // 3. Physical
+  phySpeed       Int
+  phyAcceleration Int
+  phyAgility     Int
+  phyStamina     Int
+  phyStrength    Int
+  phyBalance     Int
+
+  // 4. Mental (Purple)
+  menConfidence  Int
+  menMotivation  Int
+  menFocus       Int
+  menReaction    Int
+  menCompetitive Int
+  menCoachability Int
+  menDiscipline  Int
+
+  // 5. Personality
+  perCoachRespect Int
+  perTeamRespect  Int
+  perTeamwork     Int
+  perResponsibility Int
+  perEmotionControl Int
+  perLeadership   Int
+
+  // 6. Summary
+  sumProgress     String
+  sumStrengths    String
+  sumImprovements String
+  sumNextFocus    String[] // آرایه ای از رشته ها برای چند انتخابی
+
+  player      User     @relation("PlayerMonthly", fields: [playerId], references: [id])
+  coach       User     @relation("CoachMonthly", fields: [coachId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+
+
+
+
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int      // آیدی کاربری که نوتیفیکیشن را دریافت می‌کند (بازیکن)
+  message   String   // متن نوتیفیکیشن
+  isRead    Boolean  @default(false) // آیا خوانده شده؟
+  createdAt DateTime @default(now())
+  
+  user User @relation(fields: [userId], references: [id])
+}
+
+
+
+
+
+
+model Practice {
+  id            Int      @id @default(autoincrement())
+  teamId        Int
+  coachId       Int
+  
+  date          DateTime
+  startTime     String   // "17:30"
+  duration      Int      // 90 (دقیقه)
+  location      String
+  
+  focus         String[] // ['تکنیک', 'تاکتیک']
+  notes         String?
+  
+  team          Team     @relation(fields: [teamId], references: [id])
+  attendances Attendance[]
+  isAttendanceTaken Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+}
+
+
+
+model MatchLineup {
+  id        Int      @id @default(autoincrement())
+  teamId    Int
+  coachId   Int
+  formation String   // مثلا "4-3-3"
+  createdAt DateTime @default(now())
+  
+  team      Team     @relation(fields: [teamId], references: [id])
+  players   LineupPlayer[]
+}
+
+model LineupPlayer {
+  id            Int         @id @default(autoincrement())
+  lineupId      Int
+  positionIndex Int         // جایگاه روی زمین (0 تا 10)
+  playerId      Int         // آیدی بازیکن
+  
+  lineup        MatchLineup @relation(fields: [lineupId], references: [id], onDelete: Cascade)
+  player        User        @relation("PlayerLineups", fields: [playerId], references: [id])
+}
+
+
+
+
+model Attendance {
+  id         Int      @id @default(autoincrement())
+  practiceId Int
+  playerId   Int
+  status     String   // مقادیر: "حاضر" | "غایب" | "موجه"
+  createdAt  DateTime @default(now())
+
+  practice   Practice @relation(fields: [practiceId], references: [id], onDelete: Cascade)
+  player     User     @relation(fields: [playerId], references: [id])
+
+  // جلوگیری از ثبت دو وضعیت برای یک بازیکن در یک تمرین
+  @@unique([practiceId, playerId])
+}

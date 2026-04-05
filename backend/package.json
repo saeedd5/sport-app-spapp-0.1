@@ -1,0 +1,32 @@
+{
+  "name": "sports-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push"
+  },
+  "dependencies": {
+    "@adminjs/express": "^4.1.3",
+    "@adminjs/prisma": "^5.0.4",
+    "@prisma/client": "^5.15.0",
+    "@tailwindcss/vite": "^4.2.2",
+    "adminjs": "^7.8.17",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.6",
+    "date-fns-tz": "^3.2.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.1",
+    "express-formidable": "^1.2.0",
+    "express-session": "^1.19.0",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^1.4.5-lts.1",
+    "prisma": "^5.15.0",
+    "qrcode": "^1.5.4",
+    "tslib": "^2.8.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  }
+}
